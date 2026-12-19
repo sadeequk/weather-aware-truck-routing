@@ -106,6 +106,7 @@ frontend/src/               map UI, route cards, heatmap slider
 - Open-Meteo hourly values are matched to each checkpoint ETA.
 - Forecast lookups snap to a 0.1° grid (~7 mi, finer than the underlying weather models), so overlapping routes and nearby checkpoints share one forecast. Via-route and weather requests run in parallel, and timeouts retry once. A typical plan returns in ~6–7 s, almost all of it waiting on the public APIs.
 - No API keys are required for local use.
+- Basemap is Esri Light Gray (keyless, fast, muted under the risk colours). The public OSM tile server throttled bursts of tile requests to ~5 s per tile.
 - The heatmap slider starts at the current hour; it opens at the departure hour, and "Jump to departure" returns there.
 
 ## Deploy

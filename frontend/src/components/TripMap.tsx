@@ -2,6 +2,7 @@ import { useEffect, useMemo } from "react";
 import {
   CircleMarker,
   MapContainer,
+  Pane,
   Polyline,
   TileLayer,
   Tooltip,
@@ -79,13 +80,21 @@ export default function TripMap({
       scrollWheelZoom
       preferCanvas
     >
+      {/* Esri Light Gray: fast, keyless, and muted so risk colours stand out.
+          (The public OSM tile server throttles bursts of tile requests.) */}
       <TileLayer
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-        // Single host: OSM deprecated the a/b/c subdomains (they now load slowly).
-        url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
-        maxZoom={19}
+        attribution='Tiles &copy; <a href="https://www.esri.com">Esri</a> &mdash; Esri, HERE, Garmin, &copy; OpenStreetMap contributors'
+        url="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}"
+        maxZoom={16}
         keepBuffer={4}
       />
+      {/* Place labels above the heatmap (350) but below routes (400), never clickable. */}
+      <Pane name="labels" style={{ zIndex: 360, pointerEvents: "none" }}>
+        <TileLayer
+          url="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}"
+          maxZoom={16}
+        />
+      </Pane>
       <MapSync plan={plan} />
       {plan && (
         <HeatLayer
