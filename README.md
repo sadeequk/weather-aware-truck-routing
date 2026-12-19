@@ -108,11 +108,24 @@ frontend/src/               map UI, route cards, heatmap slider
 - No API keys are required for local use.
 - The heatmap slider starts at the current hour; it opens at the departure hour, and "Jump to departure" returns there.
 
-## Deploy (Render)
+## Deploy
 
-`render.yaml` defines two services: the Django API (gunicorn) and the static React build.
+### Vercel (one project: React + Django API)
 
-1. Push this repo to GitHub, then in Render choose **New → Blueprint** and pick the repo.
-2. After the first deploy, put the real URLs Render assigned into `DJANGO_ALLOWED_HOSTS` and `CORS_ALLOWED_ORIGINS` (API service) and `VITE_API_BASE` (web service), then redeploy the web service.
+`vercel.json` builds the React app from `frontend/` and serves the Django API as a
+Python serverless function (`api/index.py`) at `/api/*`. Frontend and API share one
+origin, so no CORS or API URL setup is needed.
 
-The frontend reads `VITE_API_BASE` at build time; locally it is empty and Vite proxies `/api`.
+1. In Vercel choose **Add New → Project**, import this GitHub repo, keep the root directory as `/`.
+2. Deploy. No environment variables are required (`DJANGO_DEBUG=false` and
+   `.vercel.app` hosts are the function's defaults).
+
+The root `requirements.txt` mirrors `backend/requirements.txt` because Vercel installs
+Python dependencies from the project root.
+
+### Render (alternative)
+
+`render.yaml` defines the Django API (gunicorn) and the static React build as two services.
+After the first deploy, set `DJANGO_ALLOWED_HOSTS` / `CORS_ALLOWED_ORIGINS` on the API and
+`VITE_API_BASE` on the web service to the real URLs. The frontend reads `VITE_API_BASE` at
+build time; locally it is empty and Vite proxies `/api`.

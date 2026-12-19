@@ -1,10 +1,16 @@
 from pathlib import Path
 import os
 
+from django.core.management.utils import get_random_secret_key
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "dev-only-lanesafe-change-me")
 DEBUG = os.environ.get("DJANGO_DEBUG", "true").lower() == "true"
+# The API is stateless (no sessions, cookies or signed data), so a per-process
+# random key is safe in production when none is configured.
+SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY") or (
+    "dev-only-lanesafe-change-me" if DEBUG else get_random_secret_key()
+)
 ALLOWED_HOSTS = [
     host.strip()
     for host in os.environ.get("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
